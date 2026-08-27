@@ -3,18 +3,19 @@
   let activeTag = null;
   let searchTerm = "";
 
-  // Parses:
-  // ---
-  // title: ...
-  // tags: a, b, c
-  // ---
-  // markdown body...
-  function parseEntry(raw, filename) {
-    const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+  // path contoh: "linux/2026-08-15.md"
+  // -> topic  = "linux"
+  // -> date   = "2026-08-15"
+  function parseEntry(raw, path) {
+    const parts = path.split("/");
+    const filename = parts[parts.length - 1];
+    const topic = parts.length > 1 ? parts[0] : null;
     const dateFromFilename = filename.replace(/\.md$/, "");
 
+    const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+
     if (!match) {
-      return { date: dateFromFilename, title: filename, tags: [], bodyHtml: marked.parse(raw) };
+      return { date: dateFromFilename, topic, title: filename, tags: [], bodyHtml: marked.parse(raw) };
     }
 
     const frontmatter = match[1];
@@ -23,10 +24,15 @@
     const titleMatch = frontmatter.match(/^title:\s*(.+)$/m);
     const tagsMatch = frontmatter.match(/^tags:\s*(.+)$/m);
 
+    // tags = topic folder + tags dari frontmatter, digabung & di-dedupe
+    const fmTags = tagsMatch ? tagsMatch[1].split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) : [];
+    const tags = [...new Set([...(topic ? [topic] : []), ...fmTags])];
+
     return {
       date: dateFromFilename,
+      topic,
       title: titleMatch ? titleMatch[1].trim() : filename,
-      tags: tagsMatch ? tagsMatch[1].split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) : [],
+      tags,
       bodyHtml: marked.parse(body)
     };
   }
@@ -95,17 +101,17 @@
 
     try {
       const manifestRes = await fetch("journal/index.json");
-      const filenames = await manifestRes.json();
+      const paths = await manifestRes.json();
 
       const loaded = await Promise.all(
-        filenames.map(async (filename) => {
-          const res = await fetch(`journal/${filename}`);
+        paths.map(async (path) => {
+          const res = await fetch(`journal/${path}`);
           const raw = await res.text();
-          return parseEntry(raw, filename);
+          return parseEntry(raw, path);
         })
       );
 
-      // newest first
+      // newest first, based on filename date
       entries = loaded.sort((a, b) => (a.date < b.date ? 1 : -1));
 
       document.getElementById("entryCount").textContent = entries.length;
