@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap — devops-journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> devops-journal</div>
+  <nav>
+    <a href="index.html" data-page="index.html">home</a>
+    <a href="roadmap.html" data-page="roadmap.html">roadmap</a>
+    <a href="method.html" data-page="method.html">method</a>
+    <a href="journal.html" data-page="journal.html">journal</a>
+  </nav>
+</header>
+
+<div class="hero" style="padding-bottom:0;">
+  <p class="eyebrow mono">roadmap</p>
+  <h1 style="font-size:28px;">traceroute output</h1>
+  <p class="lede">Klik tiap hop buat lihat detail & checklist. Progress kesimpen otomatis di browser lo (localStorage) — nggak perlu login, tapi juga nggak sinkron antar device.</p>
+</div>
+
+<main>
+  <div class="section-head">
+    <span class="idx mono">01</span>
+    <h2>route to /devops</h2>
+    <span class="sub mono">10 hops</span>
+  </div>
+
+  <div class="trace" id="trace"></div>
+</main>
+
+<footer class="mono">
+  status legend: <span style="color:var(--cyan)">● done</span> &nbsp; <span style="color:var(--amber)">● in-progress</span> &nbsp; <span style="color:var(--text-faint)">● pending</span>
+</footer>
+
+<script src="js/main.js"></script>
+<script src="data/roadmap-data.js"></script>
+<script src="js/roadmap.js"></script>
+</body>
+</html>
